@@ -74,7 +74,7 @@ function home(){
  o+='<label>مدة الامتحان التجريبي بالدقائق<input type="number" id="fm" min="5" max="180" value="'+F.min+'"></label>';
  o+='<button class="btn" id="bt">امتحان تجريبي بوقت</button><button class="btn sec" id="ba">امتحان ورقي A4 (للطباعة)</button>';
  o+='<br><button class="btn sec" id="bs">الإحصائيات</button><button class="btn sec" id="be">مقالي ('+ar(ESS.length)+')</button><button class="btn sec" id="br">تأسيس ('+ar(REF.length)+')</button>';
- o+='<div class="note">إجابات أسئلة كتاب الامتحان ٢٠٢٧ حسب مفتاح الكتاب، والشرح وإجابات المقالي من إعداد نور مش المفتاح الرسمي. أي سؤال عليه علامة "راجعها مع المدرس" فيه نقطة مش مؤكدة، اسأل مدرسك. باقي أسئلة الفصل التالت (الدروس ٣ و٤ و٥) والفصول ٤-٧ هتتضاف في نسخ جاية.</div>';
+ o+='<div class="note">إجابات أسئلة كتاب الامتحان ٢٠٢٧ حسب مفتاح الكتاب، والشرح من إعداد نور مش المفتاح الرسمي. إجابات المقالي: مقالي امتحانات الدرس الثالث هي إجابات الكتاب نفسه، والباقي من إعداد نور. أي سؤال عليه علامة "راجعها مع المدرس" فيه نقطة مش مؤكدة، اسأل مدرسك. باقي الدرسين الرابع والخامس من الفصل التالت والفصول ٤-٧ هتتضاف في نسخ جاية.</div>';
  $("app").innerHTML=o;
  $("bp").onclick=function(){readF();F.n=+$("fn").value||20;start(shuffle(pool()).slice(0,F.n),"practice")};
  $("bm").onclick=function(){var ids=Object.keys(ST.mist).map(Number);start(shuffle(ids.map(function(i){return BANK[i]})),"practice")};
