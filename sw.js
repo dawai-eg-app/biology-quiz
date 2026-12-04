@@ -1,1 +1,73 @@
-var C="waha-v5",A=["./","index.html","data_q.js","data_i1.js","data_i2.js","manifest.webmanifest","icon-192.png","icon-512.png"];self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(A)}));self.skipWaiting()});self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!=C&&x.indexOf("waha-")==0}).map(function(x){return caches.delete(x)}))}))});self.addEventListener("fetch",function(e){e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request)}))});
+/* واحة الأحياء - service worker v6
+   Rule: never store a response that was redirected, that came from another host,
+   or that is not a clean same-origin 200. Behind a login gate (Cloudflare Access)
+   an expired session answers with a redirect to the login page; caching that would
+   replace the app with a login screen. */
+var C = 'waha-v7';
+var A = ['./', 'index.html', 'data_q.js', 'data_i1.js', 'data_i2.js', 'l4bank.js', 'l4img1.js', 'l4img2.js', 'l4img3.js', 'l4img4.js', 'l4img5.js', 'l4img6.js', 'l4img7.js', 'l4img8.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+
+function clean(res) {
+  if (!res) return false;
+  if (res.status !== 200) return false;
+  if (res.redirected) return false;
+  if (res.type && res.type !== 'basic') return false;
+  try {
+    if (new URL(res.url, self.location.href).origin !== self.location.origin) return false;
+  } catch (e) { return false; }
+  return true;
+}
+
+function keep(cache, key, res) {
+  if (!clean(res)) return false;
+  cache.put(key, res.clone());
+  return true;
+}
+
+self.addEventListener('install', function (e) {
+  e.waitUntil((async function () {
+    var cache = await caches.open(C);
+    var core = true;
+    for (var i = 0; i < A.length; i++) {
+      var url = A[i];
+      try {
+        var res = await fetch(new Request(url, { cache: 'reload', credentials: 'same-origin' }));
+        var ok = keep(cache, url, res);
+        if (!ok && (url === './' || url === 'index.html')) core = false;
+      } catch (err) {
+        if (url === './' || url === 'index.html') core = false;
+      }
+    }
+    if (!core) throw new Error('waha: app shell not cacheable, keeping previous worker');
+  })());
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) {
+      return k !== C && k.indexOf('waha-') === 0;
+    }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url;
+  try { url = new URL(req.url); } catch (err) { return; }
+  if (url.origin !== self.location.origin) return;
+
+  e.respondWith((async function () {
+    var cached = await caches.match(req);
+    if (cached) return cached;
+    try {
+      return await fetch(req);
+    } catch (err) {
+      if (req.mode === 'navigate') {
+        var shell = (await caches.match('./')) || (await caches.match('index.html'));
+        if (shell) return shell;
+      }
+      return new Response('', { status: 504, statusText: 'offline' });
+    }
+  })());
+});
