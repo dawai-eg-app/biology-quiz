@@ -3,7 +3,7 @@
    or that is not a clean same-origin 200. Behind a login gate (Cloudflare Access)
    an expired session answers with a redirect to the login page; caching that would
    replace the app with a login screen. */
-var C = 'waha-v20';
+var C = 'waha-v21';
 var A = ['./', 'index.html', 'data_q.js', 'data_i1.js', 'data_i2.js', 'l4bank.js', 'l4img1.js', 'l4img2.js', 'l4img3.js', 'l4img4.js', 'l4img5.js', 'l4img6.js', 'l4img7.js', 'l4img8.js', 'l5img1.js', 'l5img2.js', 'l5img3.js', 'l5img4.js', 'l5img5.js', 'l5img6.js', 'l5img7.js', 'l5img8.js', 'l5img9.js', 'l5img10.js', 'l5img11.js', 'l5img12.js', 'l5img13.js', 'l5img14.js', 'l5img15.js', 'l5img16.js', 'l5img17.js', 'l5img18.js', 'l5img19.js', 'l5img20.js', 'l5bankx.js', 'l3pe1x.js', 'l3pe1bx.js', 'l3pe1ex.js', 'l3pe1eimg.js', 'l3pe1bimg1.js', 'l3pe1bimg2.js', 'l3pe1bimg3.js', 'l3pe2x.js', 'l3pe2img1.js', 'l3pe2img2.js', 'l3pe2img3.js', 'l3pe2img4.js','l3pe3img1.js','l3pe3img2.js','l3pe3x.js','l3pe3bimg1.js','l3pe3bimg2.js','l3pe3b.js','l3pe3cimg1.js','l3pe3cimg2.js','l3pe3c.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 function clean(res) {
