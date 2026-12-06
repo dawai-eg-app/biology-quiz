@@ -58,6 +58,20 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return;
 
   e.respondWith((async function () {
+    var isShell = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+    if (isShell) {
+      try {
+        var fresh = await fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' }));
+        if (clean(fresh)) {
+          var c2 = await caches.open(C);
+          c2.put(req, fresh.clone());
+          return fresh;
+        }
+      } catch (err) {}
+      var shellCached = (await caches.match(req)) || (await caches.match('./')) || (await caches.match('index.html'));
+      if (shellCached) return shellCached;
+      return new Response('', { status: 504, statusText: 'offline' });
+    }
     var cached = await caches.match(req);
     if (cached) return cached;
     try {
