@@ -46,6 +46,7 @@ var TEST123IMGS=TEST123IMG1.concat(TEST123IMG2,TEST123IMG3,TEST123IMG4,TEST123IM
 BANK.forEach(function(q){if(q&&q.stem&&typeof FIGBOOK!=='undefined'&&FIGBOOK.indexOf(_mn(q.stem))>=0)q.fb='الجدول في الكتاب (شوف الجدول المطبوع في النماذج)'});BANK.forEach(function(q){if(q.img!==undefined)q.img=IMGS[q.img]});ESS.forEach(function(q){if(q.img!==undefined)q.img=IMGS[q.img]});
 (function(){function _n(s){return String(s||"").replace(/[\s\u200f\u200e.,،؛:؟?!()\-–—«»"'’‘]/g,"").slice(0,90)}var _d={};FLAGCLEAN.forEach(function(x){_d[x]=1});BANK.forEach(function(q){if(q&&q.flag&&_d[_n(q.stem)])delete q.flag});ESS.forEach(function(q){if(q&&q.flag&&_d[_n(q.stem)])delete q.flag});})();
 var CHAPT={1:{n:"الفصل الأول: الدعامة والحركة",t:["","الدعامة في النبات","الحركة في النبات","الحركة في الإنسان (العضلات)"]},2:{n:"الفصل الثاني: التنسيق الهرموني",t:["","الهرمونات في النبات","الغدة النخامية","باقي الغدد الصماء"]},3:{n:"الفصل الثالث: التكاثر",t:["","طرق التكاثر (لاجنسي وجنسي)","تابع طرق التكاثر (الأمشاج، الملاريا، الفوجير)","التكاثر في النباتات الزهرية","الدرس الرابع: التكاثر في الإنسان","الدرس الخامس: تابع التكاثر في الإنسان","اختبار على الفصل الثالث (الدروس ١:٣)"]},7:{n:"الفصل السابع: الأحياء وعلوم الأرض",t:[null,"الدرس الأول","الدرس الثاني","الدرس الثالث","الدرس الرابع","الدرس الخامس","الدرس السادس","اختبار ٨ (الدروس ٤:٦)","اختبار ٩ (الدروس ٤:٦)"]},6:{n:"الفصل السادس: الأحماض النووية وتخليق البروتين",t:[null,"الدرس الأول","الدرس الثاني","اختبار على الفصل السادس"]},4:{n:"الفصل الرابع: المناعة",t:[null,"الدرس الأول","الدرس الثاني","الدرس الثالث","اختبار على الفصل الرابع"]},5:{n:"الفصل الخامس: DNA والمعلومات الوراثية",t:[null,"الدرس الأول","الدرس الثاني","الدرس الثالث","اختبار على الفصل الخامس"]}};CHAPT[1].t[4]="اختبار على الفصل الأول";CHAPT[2].t[4]="اختبار على الفصل الثاني";CHAPT[3].t[7]="اختبار على الفصل الثالث (الدرسان ٤،٥)";
+var CKS=Object.keys(CHAPT).map(Number).sort(function(x,y){return x-y});
 var TYPES=[["all","الكل"],["tf","صح وغلط"],["practice","تدريب على الشرح"],["ext","أسئلة الكتب"],["past","امتحانات سنوات سابقة"],["test","اختبارات الفصول"],["sample","نماذج الوزارة ٢٠٢٥ و٢٠٢٦"]];
 function tmatch(q,t){if(t=="all")return true;if(t=="tf")return q.kind=="tf";if(t=="sample")return q.type=="sample"||q.mo;return q.type==t}
 var LS="waha_ch3_v1",ST;
@@ -73,7 +74,7 @@ function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(M
 function qhtml(q,k){return '<div class="src">'+esc(q.src)+' | '+CHAPT[q.bk].n.split(": ")[0]+' | '+CHAPT[q.bk].t[q.ch]+'</div>'+(q.flag?'<div class="flag"><b>راجعها مع المدرس:</b> '+esc(q.flag)+'</div>':'')+(q.fb?'<div class="flag"><b>'+esc(q.fb)+'</b></div>':'')+'<div class="stem">'+esc(q.stem)+'</div>'+(q.img?'<img class="fig" src="'+q.img+'" alt="">':'')}
 function filters(){var o='';
  o+='<label>الفصل<select id="fbk"><option value="0"'+(F.bk==0?' selected':'')+'>كل الفصول</option>';
- for(var b=1;b<=3;b++)o+='<option value="'+b+'"'+(F.bk==b?' selected':'')+'>'+CHAPT[b].n+'</option>';
+ for(var bi=0;bi<CKS.length;bi++){var b=CKS[bi];o+='<option value="'+b+'"'+(F.bk==b?' selected':'')+'>'+CHAPT[b].n+'</option>';}
  o+='</select></label>';
  o+='<label>الدرس<select id="ft"><option value="0">كل الدروس</option>';
  if(F.bk){var ts=CHAPT[F.bk].t;for(var i=1;i<ts.length;i++)o+='<option value="'+i+'"'+(F.topic==i?' selected':'')+'>'+ts[i]+'</option>'}
@@ -134,14 +135,14 @@ function finish(){clearInterval(timer);var ex=S.mode=="exam";var wrong=[];
 function stats(){var rows={};var tot={a:0,c:0};
  BANK.forEach(function(q,i){var r=ST.res[i];if(!r)return;var k=q.bk*10+q.ch;var t=rows[k]||(rows[k]={a:0,c:0});t.a+=r.a;t.c+=r.c;tot.a+=r.a;tot.c+=r.c});
  var o='<h1>الإحصائيات</h1><div class="hud"><span>🔥 أيام متتالية: '+ar(ST.streak)+'</span><span>الدقة الكلية: '+(tot.a?ar(Math.round(100*tot.c/tot.a))+'٪':'-')+'</span></div><table class="st"><tr><th>الدرس</th><th>محاولات</th><th>صح</th><th>الدقة</th></tr>';
- for(var b=1;b<=3;b++){var ts=CHAPT[b].t;
+ for(var bi=0;bi<CKS.length;bi++){var b=CKS[bi];var ts=CHAPT[b].t;
   for(var t=1;t<ts.length;t++){var r=rows[b*10+t]||{a:0,c:0};o+='<tr><td>'+CHAPT[b].n.split(": ")[0]+' | '+ts[t]+'</td><td>'+ar(r.a)+'</td><td>'+ar(r.c)+'</td><td>'+(r.a?ar(Math.round(100*r.c/r.a))+'٪':'-')+'</td></tr>'}}
  o+='</table><p>أخطاء لسه محتاجة مراجعة: '+ar(Object.keys(ST.mist).length)+'</p><button class="btn" id="hm">رجوع</button><button class="btn sec" id="rs">مسح كل التقدم</button>';
  $("app").innerHTML=o;$("hm").onclick=home;$("rs").onclick=function(){if(confirm("متأكد؟ هيتمسح كل التقدم")){ST={};load();ST={res:{},mist:{},days:{},streak:0,last:""};save();home()}}}
 function essays(){var ety={};ESS.forEach(function(e){ety[e.type]=1});
  var o='<h1>مقالي</h1><p>اقرا السؤال واكتب إجابتك في ورقة الأول، وبعدين افتح الإجابة النموذجية وقارن. الإجابات النموذجية من إعداد نور مش المفتاح الرسمي.</p>';
  o+='<label>الفصل<select id="eb"><option value="0">كل الفصول</option>';
- for(var b=1;b<=3;b++)o+='<option value="'+b+'">'+CHAPT[b].n+'</option>';
+ for(var bi=0;bi<CKS.length;bi++){var b=CKS[bi];o+='<option value="'+b+'">'+CHAPT[b].n+'</option>';}
  o+='</select></label><label>نوع السؤال<select id="et"><option value="">الكل</option>';
  Object.keys(ety).forEach(function(t){o+='<option value="'+esc(t)+'">'+esc(t)+'</option>'});
  o+='</select></label><div id="elist"></div><button class="btn" id="hm">رجوع</button>';
