@@ -61,6 +61,7 @@ var LS="waha_ch3_v1",ST;
 function load(){try{ST=JSON.parse(localStorage.getItem(LS))||{}}catch(e){ST={}}ST.res=ST.res||{};ST.mist=ST.mist||{};ST.days=ST.days||{};ST.streak=ST.streak||0;ST.last=ST.last||"";}
 function save(){try{localStorage.setItem(LS,JSON.stringify(ST))}catch(e){}}
 load();
+if(!ST.mig85){try{var _r={},_m={},_k,_i,_n,_v,_t;for(_k in (ST.res||{})){_i=parseInt(_k,10);if(isNaN(_i))continue;_n=(_i===399)?222:(_i>399?_i-1:_i);_v=ST.res[_k]||{};_t=_r[_n]||{a:0,c:0};_t.a+=(_v.a||0);_t.c+=(_v.c||0);_r[_n]=_t;}for(_k in (ST.mist||{})){_i=parseInt(_k,10);if(isNaN(_i))continue;_n=(_i===399)?222:(_i>399?_i-1:_i);_m[_n]=1;}ST.res=_r;ST.mist=_m;ST.mig85=1;save();}catch(e){}}
 var AR="٠١٢٣٤٥٦٧٨٩";function ar(n){return String(n).replace(/\d/g,function(d){return AR[d]})}
 var LET=["أ","ب","ج","د","هـ"];
 function lett(q,k){return q.kind=="tf"?(k==0?"✓":"✗"):LET[k]}
