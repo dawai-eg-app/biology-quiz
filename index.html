@@ -69,8 +69,9 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function yest(){var d=new Date(Date.now()-864e5);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
-function record(i,ok){var r=ST.res[i]||{a:0,c:0};r.a++;if(ok)r.c++;ST.res[i]=r;
- if(ok)delete ST.mist[i];else ST.mist[i]=1;
+function kOf(i){var q=BANK[i];return (q&&q.key!==undefined)?q.key:i}
+function record(i,ok){var kk=kOf(i);var r=ST.res[kk]||{a:0,c:0};r.a++;if(ok)r.c++;ST.res[kk]=r;
+ if(ok)delete ST.mist[kk];else ST.mist[kk]=1;
  var t=today();var d=ST.days[t]||{a:0,c:0};d.a++;if(ok)d.c++;ST.days[t]=d;
  if(ST.last!==t){ST.streak=(ST.last===yest())?ST.streak+1:1;ST.last=t}
  save()}
@@ -108,7 +109,7 @@ function home(){
  o+='<div class="note">النماذج الاسترشادية اللي جوه التطبيق هي نماذج الوزارة الرسمية لسنتي ٢٠٢٥ و٢٠٢٦، ونماذج ٢٠٢٧ هتتضاف أول ما الوزارة تنشرها.</div>';
  $("app").innerHTML=o;
  $("bp").onclick=function(){readF();F.n=+$("fn").value||20;start(shuffle(pool()).slice(0,F.n),"practice")};
- $("bm").onclick=function(){var ids=Object.keys(ST.mist).map(Number);start(shuffle(ids.map(function(i){return BANK[i]})),"practice")};
+ $("bm").onclick=function(){var _byK={};BANK.forEach(function(q,i){_byK[q.key!==undefined?q.key:i]=q});var ids=Object.keys(ST.mist).map(Number);start(shuffle(ids.map(function(k){return _byK[k]}).filter(Boolean)),"practice")};
  $("bt").onclick=function(){readF();F.n=+$("fn").value||20;F.min=+$("fm").value||30;start(shuffle(pool()).slice(0,F.n),"exam")};
  $("ba").onclick=function(){readF();F.n=+$("fn").value||20;paper(shuffle(pool()).slice(0,F.n))};
  $("bs").onclick=stats;$("be").onclick=essays;$("br").onclick=refPage;
@@ -142,7 +143,7 @@ function finish(){clearInterval(timer);var ex=S.mode=="exam";var wrong=[];
  if(ex){o+='<h2>مراجعة الأخطاء والأسئلة المتروكة</h2>';wrong.forEach(function(i){var q=S.list[i];o+='<div class="fb w">'+qhtml(q)+'<p>إجابتك: '+(S.ans[i]===undefined?'متروك':lett(q,S.ans[i]))+' | الصح: <b>'+lett(q,q.ans)+' '+esc(q.opts[q.ans])+'</b></p><p>'+esc(q.why||"")+'</p></div>'})}
  o+='<button class="btn" id="hm">الرئيسية</button>';$("app").innerHTML=o;$("hm").onclick=home}
 function stats(){var rows={};var tot={a:0,c:0};
- BANK.forEach(function(q,i){var r=ST.res[i];if(!r)return;var k=q.bk*10+q.ch;var t=rows[k]||(rows[k]={a:0,c:0});t.a+=r.a;t.c+=r.c;tot.a+=r.a;tot.c+=r.c});
+ BANK.forEach(function(q,i){var r=ST.res[kOf(i)]||ST.res[i];if(!r)return;var k=q.bk*10+q.ch;var t=rows[k]||(rows[k]={a:0,c:0});t.a+=r.a;t.c+=r.c;tot.a+=r.a;tot.c+=r.c});
  var o='<h1>الإحصائيات</h1><div class="hud"><span>🔥 أيام متتالية: '+ar(ST.streak)+'</span><span>الدقة الكلية: '+(tot.a?ar(Math.round(100*tot.c/tot.a))+'٪':'-')+'</span></div><table class="st"><tr><th>الدرس</th><th>محاولات</th><th>صح</th><th>الدقة</th></tr>';
  for(var bi=0;bi<CKS.length;bi++){var b=CKS[bi];var ts=CHAPT[b].t;
   for(var t=1;t<ts.length;t++){var r=rows[b*10+t]||{a:0,c:0};o+='<tr><td>'+CHAPT[b].n.split(": ")[0]+' | '+ts[t]+'</td><td>'+ar(r.a)+'</td><td>'+ar(r.c)+'</td><td>'+(r.a?ar(Math.round(100*r.c/r.a))+'٪':'-')+'</td></tr>'}}
