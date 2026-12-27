@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#c2570c"><title>واحة الأحياء</title>
 <style>
+span[dir=ltr]{unicode-bidi:isolate;display:inline}
 *{box-sizing:border-box}body{margin:0;font-family:"Traditional Arabic","Noto Naskh Arabic","Droid Arabic Naskh",Tahoma,sans-serif;background:#f4f1ec;color:#222;font-size:19px;line-height:1.7}
 main{max-width:760px;margin:0 auto;padding:14px}h1{margin:.3em 0;color:#0b3d5c;font-size:28px}h2{color:#0b3d5c;font-size:22px}
 label{display:block;margin:8px 0;font-weight:700}select,input[type=number]{display:block;width:100%;font:inherit;padding:9px;margin-top:4px;border-radius:8px;border:1px solid #889;background:#fff}
@@ -66,7 +67,7 @@ var AR="٠١٢٣٤٥٦٧٨٩";function ar(n){return String(n).replace(/\d/g,func
 var LET=["أ","ب","ج","د","هـ"];
 function lett(q,k){return q.kind=="tf"?(k==0?"✓":"✗"):LET[k]}
 var $=function(id){return document.getElementById(id)};
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function esc(s){var t=String(s).replace(/&/g,"\u0001").replace(/</g,"\u0002").replace(/>/g,"\u0003");t=t.replace(/[A-Za-z0-9](?:[A-Za-z0-9 \u00A0\u2190-\u2194\u21CC\/\\'’′\-–—().,%°\[\]]*[A-Za-z0-9]['’′)]*)?/g,function(m){return /[A-Za-z\u2190-\u2194\u21CC]/.test(m)?'<span dir="ltr">'+m+'</span>':m});return t.replace(/\u0001/g,"&amp;").replace(/\u0002/g,"&lt;").replace(/\u0003/g,"&gt;")}
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function yest(){var d=new Date(Date.now()-864e5);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function kOf(i){var q=BANK[i];return (q&&q.key!==undefined)?q.key:i}
