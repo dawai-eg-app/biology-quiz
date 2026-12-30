@@ -94,7 +94,7 @@ function _fmtLine(s){
  while((m=re.exec(s))){
   out+=s.slice(last,m.index);
   var run=m[0];
-  run=run.replace(/([A-Za-z])([0-9]+)$/,function(x,l,d){return l+'<sub>'+_subDigits(d)+'</sub>'});
+  run=run.replace(/([A-Za-z])([0-9]+)/g,function(x,l,d){return l+'<sub>'+_subDigits(d)+'</sub>'});
   out+='<span class="ltr" dir="ltr">'+run+'</span>';
   lat+=m[0].length;
   last=m.index+m[0].length;
@@ -104,9 +104,10 @@ function _fmtLine(s){
  if(lat>=10&&lat>ara*2){return '<span class="eq">'+out+'</span>'}
  return out;
 }
+function _escRaw(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmtWhy(t){
  if(!t)return '';
- var lines=esc(t).split('\n'),out=[];
+ var lines=_escRaw(t).split('\n'),out=[];
  for(var i=0;i<lines.length;i++)out.push(_fmtLine(lines[i]));
  return out.join('\n');
 }

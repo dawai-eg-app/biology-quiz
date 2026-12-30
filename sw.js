@@ -6,7 +6,7 @@
      or is not a clean same-origin 200.
    - Install caches the shell first, then warms the rest of the files; a file that
      fails to warm is retried on first online use by the fetch handler. */
-var C = 'waha-ar-v138';
+var C = 'waha-ar-v139';
 var A = ['./', 'index.html', 'app.js', 'bundle1.js', 'bundle2.js', 'bundle3.js', 'bundle4.js', 'bundle5.js', 'bundle6.js', 'bundle7.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 var PREFIX = 'waha-ar-';
 var LEGACY = 'waha-v';
