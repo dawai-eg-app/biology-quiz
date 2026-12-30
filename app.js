@@ -90,7 +90,7 @@ function show(){var q=S.list[S.i];var ex=S.mode=="exam";
 var _SUB={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
 function _subDigits(d){return d.replace(/[0-9]/g,function(c){return _SUB[c]||c})}
 function _fmtLine(s){
- var out='',last=0,re=/[A-Za-z0-9][A-Za-z0-9'\u2032\/\-]*/g,m,lat=0,ara=0;
+ var out='',last=0,re=/[A-Za-z0-9](?:[A-Za-z0-9 \u00A0\/\\'\u2019\u2032\-\u2013\u2014().,%\u00B0\[\]]*[A-Za-z0-9]['\u2019\u2032)]*)?/g,m,lat=0,ara=0;
  while((m=re.exec(s))){
   out+=s.slice(last,m.index);
   var run=m[0];
