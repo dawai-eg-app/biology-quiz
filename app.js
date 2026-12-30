@@ -37,7 +37,7 @@ function pool(){return BANK.map(function(q,i){q.id=i;return q}).filter(function(
  if(F.figs&&!q.img)return false;
  if(F.flag=="only"&&!q.flag)return false;if(F.flag=="no"&&q.flag)return false;return true})}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
-function qhtml(q,k){return '<div class="src">'+esc(q.src)+' | '+CHAPT[q.bk].n.split(": ")[0]+' | '+CHAPT[q.bk].t[q.ch]+'</div>'+(q.flag?'<div class="flag"><b>راجعها مع المدرس:</b> '+esc(q.flag)+'</div>':'')+(q.fb?'<div class="flag"><b>'+esc(q.fb)+'</b></div>':'')+'<div class="stem">'+esc(q.stem)+'</div>'+(q.img?'<img class="fig" src="'+q.img+'" alt="">':'')}
+function qhtml(q,k){return '<div class="src">'+esc(q.src)+' | '+CHAPT[q.bk].n.split(": ")[0]+' | '+CHAPT[q.bk].t[q.ch]+'</div>'+(q.flag?'<div class="flag"><b>راجعها مع المدرس:</b> '+esc(q.flag)+'</div>':'')+(q.fb?'<div class="flag"><b>'+esc(q.fb)+'</b></div>':'')+'<div class="stem">'+fmtWhy(q.stem)+'</div>'+(q.img?'<img class="fig" src="'+q.img+'" alt="">':'')}
 function filters(){var o='';
  o+='<label>الفصل<select id="fbk"><option value="0"'+(F.bk==0?' selected':'')+'>كل الفصول</option>';
  for(var bi=0;bi<CKS.length;bi++){var b=CKS[bi];o+='<option value="'+b+'"'+(F.bk==b?' selected':'')+'>'+CHAPT[b].n+'</option>';}
@@ -78,7 +78,7 @@ function tick(){var r=Math.max(0,S.end-Date.now());var e=$("tm");if(e)e.textCont
 function show(){var q=S.list[S.i];var ex=S.mode=="exam";
  var o='<div class="hud"><span>سؤال '+ar(S.i+1)+' من '+ar(S.list.length)+'</span>'+(ex?'<span>⏱ <b id="tm"></b></span>':'<span>صح: '+ar(S.ok)+'</span>')+'</div><div class="bar"><div style="width:'+(100*S.i/S.list.length)+'%"></div></div>';
  o+=qhtml(q);
- q.opts.forEach(function(t,k){o+='<button class="opt" data-k="'+k+'"><span class="l">'+lett(q,k)+'</span><span>'+esc(t)+'</span></button>'});
+ q.opts.forEach(function(t,k){o+='<button class="opt" data-k="'+k+'"><span class="l">'+lett(q,k)+'</span><span>'+fmtWhy(t)+'</span></button>'});
  o+='<div id="fb"></div><div><button class="btn" id="nx" disabled>'+(S.i+1<S.list.length?'التالي':'النتيجة')+'</button><button class="btn sec" id="qt">خروج</button></div>';
  $("app").innerHTML=o;if(ex)tick();
  var bs=document.querySelectorAll(".opt");
@@ -122,7 +122,7 @@ function finish(){clearInterval(timer);var ex=S.mode=="exam";var wrong=[];
  if(ex){S.ok=0;S.list.forEach(function(q,i){var ok=S.ans[i]===q.ans;if(ok)S.ok++;record(q.id,ok);if(!ok)wrong.push(i)})}
  var pct=Math.round(100*S.ok/S.list.length);
  var o='<h1>النتيجة</h1><div class="hud"><span>'+ar(S.ok)+' من '+ar(S.list.length)+'</span><span>'+ar(pct)+'٪</span></div>';
- if(ex){o+='<h2>مراجعة الأخطاء والأسئلة المتروكة</h2>';wrong.forEach(function(i){var q=S.list[i];o+='<div class="fb w">'+qhtml(q)+'<p>إجابتك: '+(S.ans[i]===undefined?'متروك':lett(q,S.ans[i]))+' | الصح: <b>'+lett(q,q.ans)+' '+esc(q.opts[q.ans])+'</b></p><p>'+fmtWhy(q.why)+'</p></div>'})}
+ if(ex){o+='<h2>مراجعة الأخطاء والأسئلة المتروكة</h2>';wrong.forEach(function(i){var q=S.list[i];o+='<div class="fb w">'+qhtml(q)+'<p>إجابتك: '+(S.ans[i]===undefined?'متروك':lett(q,S.ans[i]))+' | الصح: <b>'+lett(q,q.ans)+' '+fmtWhy(q.opts[q.ans])+'</b></p><p>'+fmtWhy(q.why)+'</p></div>'})}
  o+='<button class="btn" id="hm">الرئيسية</button>';$("app").innerHTML=o;$("hm").onclick=home}
 function stats(){var rows={};var tot={a:0,c:0};
  BANK.forEach(function(q,i){var r=ST.res[kOf(i)]||ST.res[i];if(!r)return;var k=q.bk*10+q.ch;var t=rows[k]||(rows[k]={a:0,c:0});t.a+=r.a;t.c+=r.c;tot.a+=r.a;tot.c+=r.c});
